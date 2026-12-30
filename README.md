@@ -12,10 +12,10 @@ Each mirror has its own PID loop. The window shows the temperatures of the last
 
 ## Install
 
-You need Windows 10 or 11 and PWI4, connected to the Delta-T. The
-first release is coming; until then, build `Serein-Setup.exe` as below. It asks
-for no administrator rights. The program is not signed, so Windows may warn you
-first.
+You need Windows 10 or 11 and PWI4, connected to the Delta-T. Download
+[Serein-Setup.exe](https://github.com/getastrolabe/serein/releases/latest/download/Serein-Setup.exe)
+and open it; it asks for no administrator rights. The program is not signed, so
+Windows may warn you first.
 
 1. In PWI4, switch its own heater regulation off: only one program may choose
    the power.
