@@ -8,6 +8,8 @@ mirror, through the HTTP server of PWI4.
 Each mirror has its own PID loop. The window shows the temperatures of the last
 24 hours, in English or French.
 
+![Temperatures of the air, of both mirrors and of the backplate over 24 hours](docs/temperatures.png)
+
 ## Install
 
 You need Windows 10 or 11 and PWI4, connected to the Delta-T. The
