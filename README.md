@@ -3,8 +3,7 @@
 Serein keeps the mirrors of a PlaneWave telescope slightly above the
 temperature of the air: warm enough to stay free of dew, close enough not to
 blur the images. It drives the Delta-T heaters, and the fans of the primary
-mirror, through the HTTP server of PWI4. In French, *serein* is the fine
-moisture that falls from a clear sky after sunset.
+mirror, through the HTTP server of PWI4.
 
 Each mirror has its own PID loop. The window shows the temperatures of the last
 24 hours, in English or French.
