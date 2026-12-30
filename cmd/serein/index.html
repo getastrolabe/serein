@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Serein</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef1f4,#10161d);--panel:light-dark(#fff,#18212b);--ink:light-dark(#17212b,#e4eaf0);--soft:light-dark(#5a6875,#93a2b1);--line:light-dark(#d5dce3,#2b3743);--m1:light-dark(#1f6fb2,#6db3ee);--m2:light-dark(#b3541e,#f0a06a);--plate:light-dark(#7a8794,#7f8e9c);--air:light-dark(#2c7a4b,#74c796);--bad:light-dark(#b3261e,#ff9b90)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI",system-ui,sans-serif}
+main{max-width:860px;margin:auto;padding:24px 20px 40px;display:grid;gap:16px}
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap}h1{font-size:20px;margin:0}header p{margin:0;color:var(--soft);flex:1}
+section{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+h2{font-size:15px;margin:0 0 6px;display:flex;justify-content:space-between;gap:8px}h2 span{font-weight:400;color:var(--soft)}
+.big{font-size:32px;font-variant-numeric:tabular-nums;line-height:1.2}.row{color:var(--soft);font-variant-numeric:tabular-nums}
+.bad{color:var(--bad)!important}button{font:inherit;padding:7px 14px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.main{background:light-dark(#1f6fb2,#2d7fc4);border-color:transparent;color:#fff}:focus-visible{outline:2px solid var(--m1);outline-offset:2px}
+svg{width:100%;height:auto;display:block}svg text{fill:var(--soft);font-size:11px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}.seg button{border:0;border-radius:0;padding:4px 12px;font-size:13px}.seg button[aria-pressed=true]{background:light-dark(#1f6fb2,#2d7fc4);color:#fff}.seg button:focus-visible{outline-offset:-3px}
+.key{flex-wrap:wrap;display:flex;gap:16px;color:var(--soft);font-size:13px}.key i{display:inline-block;width:14px;height:3px;margin-right:6px;vertical-align:middle}
+summary{cursor:pointer;font-weight:600}fieldset{border:0;padding:0;margin:14px 0 0}legend{font-weight:600;padding:0}
+label{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:4px 0}input[type=number]{width:90px;font:inherit;padding:4px 6px;text-align:right;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:5px}
+.foot{display:flex;gap:12px;align-items:center;margin-top:14px}
+</style></head><body><main>
+<header><h1>Serein</h1><p id="link" role="status"></p><button id="resume" hidden></button><button id="active" class="main"></button></header>
+<div class="two" id="mirrors"></div>
+<section><h2><b id="chartTitle"></b><span class="seg"><button id="abs"></button><button id="rel"></button></span></h2><div id="chart"></div><div class="key" id="key"></div></section>
+<section><details><summary id="setTitle"></summary><form id="form"><div class="two" id="fields"></div><div class="foot"><button class="main" id="save"></button><span id="saved" role="status"></span></div></form></details></section>
+<div><button id="quit"></button></div>
+</main><script>
+const fr=navigator.language.startsWith('fr');if(!fr)document.documentElement.lang='en'
+const T=fr?{on:'Réguler',off:'Arrêter la régulation',resume:'Reprendre la main',quit:'Quitter',save:'Enregistrer',saved:'Enregistré',settings:'Réglages',chart:'Températures',abs:'Réelles',rel:'Par rapport à l’air',m1:'Miroir primaire',m2:'Miroir secondaire',plate:'Fond du barillet',air:'Air',power:'Puissance',fansOn:'ventilateurs en marche',fansOff:'ventilateurs arrêtés',fansStuck:'les ventilateurs ne répondent pas',ff:{enabled:'Piloter les ventilateurs',over:'Démarrage au-dessus de la consigne (°C)',under:'Arrêt sous la consigne (°C)'},fans:'Ventilateurs du primaire',none:'Aucune mesure',gone:'Le programme ne répond plus',nopwi:'PWI4 ne répond pas',nodt:'Delta-T non connecté dans PWI4',
+st:{watching:'Observation',starting:'Mise à 0 %',regulating:'Régulé',lost:'Mesures perdues, chauffage coupé','taken-over':'Puissance réglée ailleurs',refused:'Ordre non suivi, chauffage coupé','no-effect':'Aucun effet, chauffage coupé'},
+f:{enabled:'Réguler ce miroir',offset:'Consigne au-dessus de l’air (°C)',maxPower:'Puissance maximale (%)',kp:'Kp (% par °C)',ki:'Ki (% par °C et par min)',kd:'Kd (% par °C/min)',cutAbove:'Coupure au-dessus de l’air (°C)',cutBackplate:'Coupure du fond au-dessus de l’air (°C)'}}
+:{on:'Regulate',off:'Stop regulating',resume:'Take back control',quit:'Quit',save:'Save',saved:'Saved',settings:'Settings',chart:'Temperatures',abs:'Actual',rel:'Relative to the air',m1:'Primary mirror',m2:'Secondary mirror',plate:'Backplate',air:'Air',power:'Power',fansOn:'fans running',fansOff:'fans stopped',fansStuck:'the fans do not respond',ff:{enabled:'Control the fans',over:'Start above the target (°C)',under:'Stop below the target (°C)'},fans:'Primary mirror fans',none:'No reading',gone:'The program no longer answers',nopwi:'PWI4 does not answer',nodt:'Delta-T not connected in PWI4',
+st:{watching:'Watching',starting:'Going to 0%',regulating:'Regulated',lost:'Readings lost, heating off','taken-over':'Power set elsewhere',refused:'Order not followed, heating off','no-effect':'No effect, heating off'},
+f:{enabled:'Regulate this mirror',offset:'Target above the air (°C)',maxPower:'Maximum power (%)',kp:'Kp (% per °C)',ki:'Ki (% per °C and min)',kd:'Kd (% per °C/min)',cutAbove:'Cut-off above the air (°C)',cutBackplate:'Backplate cut-off above the air (°C)'}}
+const $=id=>document.getElementById(id),num=(v,d=1)=>v.toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d}),sign=v=>(v>=0?'+':'−')+num(Math.abs(v))
+const has=v=>v!=null,problem=s=>!['watching','starting','regulating'].includes(s)
+let cfg
+const group=(c,m)=>m=='fans'?c.regulation.fans:c.regulation.mirrors[m]
+$('resume').textContent=T.resume;$('quit').textContent=T.quit;$('save').textContent=T.save;$('setTitle').textContent=T.settings;$('chartTitle').textContent=T.chart
+$('key').innerHTML=['air','m1','m2','plate'].map(k=>'<span><i style="background:var(--'+k+')"></i>'+T[k]+'</span>').join('')
+async function post(path,body){const r=await fetch(path,{method:'POST',headers:{'X-Serein':'1','Content-Type':'application/json'},body:JSON.stringify(body??{})});if(!r.ok)throw new Error(await r.text());await load()}
+function fields(){$('fields').innerHTML=['m1','m2'].map(m=>'<fieldset><legend>'+T[m]+'</legend>'+Object.entries(T.f).filter(([k])=>k!='cutBackplate'||m=='m1').map(([k,l])=>'<label>'+l+(k=='enabled'?'<input type="checkbox"':'<input type="number" step="any" min="'+(k=='offset'?-5:0)+'"')+' name="'+m+'.'+k+'"></label>').join('')+'</fieldset>').join('')+'<fieldset><legend>'+T.fans+'</legend><label>'+T.ff.enabled+'<input type="checkbox" name="fans.enabled"></label><label>'+T.ff.over+'<input type="number" step="any" min="0" name="fans.over"></label><label>'+T.ff.under+'<input type="number" step="any" min="0" name="fans.under"></label></fieldset>'
+for(const i of $('form').elements)if(i.name){const[m,k]=i.name.split('.'),v=group(cfg,m)[k];k=='enabled'?i.checked=v:i.value=v}}
+let relative=localStorage.getItem('view')=='relative',shown=[]
+function mode(r){relative=r;localStorage.setItem('view',r?'relative':'actual');$('abs').setAttribute('aria-pressed',!r);$('rel').setAttribute('aria-pressed',r);chart(shown)}
+function chart(h){shown=h;const W=820,H=220,L=34,B=20,now=Date.now(),span=Math.min(24*36e5,Math.max(36e5,h.length?now-Date.parse(h[0].at):0))
+const get={air:v=>v.ambient,m1:v=>v.mirrors.m1.temperature,m2:v=>v.mirrors.m2.temperature,plate:v=>v.backplate},s={}
+let lo=relative?-1:Infinity,hi=relative?2:-Infinity;for(const k in get){s[k]=h.map(v=>[Date.parse(v.at),has(get[k](v))&&(!relative||has(v.ambient))?get[k](v)-(relative?v.ambient:0):null]);for(const[,d]of s[k])if(d!=null){lo=Math.min(lo,d);hi=Math.max(hi,d)}}
+if(!isFinite(lo)){$('chart').textContent=T.none;return}
+lo=Math.floor(lo);hi=Math.max(lo+1,Math.ceil(hi));const x=t=>L+(W-L)*(1-(now-t)/span),y=d=>(H-B)*(1-(d-lo)/(hi-lo))+4,step=Math.max(1,Math.ceil((hi-lo)/6));let o=''
+for(let d=lo;d<=hi;d+=step)o+='<line x1="'+L+'" x2="'+W+'" y1="'+y(d)+'" y2="'+y(d)+'" stroke="var(--line)" stroke-width="'+(relative&&!d?2:1)+'"/><text x="'+(L-6)+'" y="'+(y(d)+4)+'" text-anchor="end">'+(relative&&d>0?'+':'')+d+'</text>'
+for(let i=0;i<=4;i++){const t=now-span*(1-i/4);o+='<text x="'+x(t)+'" y="'+(H-1)+'" text-anchor="'+(i?i<4?'middle':'end':'start')+'">'+new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+'</text>'}
+for(const k in s){let p='',up=true,last=0;for(const[t,d]of s[k]){if(d==null){up=true;continue}p+=(up||t-last>3e5?'M':'L')+x(t).toFixed(1)+' '+y(d).toFixed(1);up=false;last=t}o+='<path d="'+p+'" fill="none" stroke="var(--'+k+')" stroke-width="2"/>'}
+$('chart').innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+T.chart+'">'+o+'</svg>'}
+function show({view:v,config,history}){const first=!cfg;cfg=config;if(first)fields()
+const l=$('link');l.className=v.reachable&&v.connected?'':'bad';l.textContent=!v.reachable?T.nopwi:!v.connected?T.nodt:T.air+' '+(has(v.ambient)?num(v.ambient)+' °C':'·')+(has(v.backplate)?', '+T.plate.toLowerCase()+' '+num(v.backplate)+' °C':'')
+$('active').textContent=v.active?T.off:T.on;$('active').className=v.active?'':'main';$('active').hidden=false
+$('resume').hidden=!['m1','m2'].some(m=>['taken-over','refused','no-effect'].includes(v.mirrors[m].state))
+$('mirrors').innerHTML=['m1','m2'].map(m=>{const c=v.mirrors[m],ok=has(c.temperature)
+return '<section><h2>'+T[m]+'<span class="'+(problem(c.state)?'bad':'')+'">'+T.st[c.state]+'</span></h2><div class="big">'+(ok&&has(v.ambient)?sign(c.temperature-v.ambient)+' °C':T.none)+'</div><div class="row">'+(ok?num(c.temperature)+' °C, ':'')+T.power.toLowerCase()+' '+(has(c.power)?c.power+' %':'·')+(m=='m1'&&has(v.fans)?', '+(v.fansStuck?'<span class="bad">'+T.fansStuck+'</span>':v.fans?T.fansOn:T.fansOff):'')+'</div></section>'}).join('')
+chart(history||[])}
+async function load(){try{show(await(await fetch('/api/state')).json())}catch{$('link').className='bad';$('link').textContent=T.gone;$('active').hidden=true}}
+const fail=e=>{$('link').className='bad';$('link').textContent=e.message}
+$('active').onclick=()=>{const c=structuredClone(cfg);c.regulation.active=!c.regulation.active;post('/api/config',c).catch(fail)}
+$('resume').onclick=()=>post('/api/resume').catch(fail)
+$('quit').onclick=()=>post('/api/quit').catch(fail)
+$('form').onsubmit=e=>{e.preventDefault();const c=structuredClone(cfg);for(const i of $('form').elements)if(i.name){const[m,k]=i.name.split('.');group(c,m)[k]=k=='enabled'?i.checked:Number(i.value)}
+$('saved').className='';$('saved').textContent='';post('/api/config',c).then(()=>$('saved').textContent=T.saved,x=>{$('saved').className='bad';$('saved').textContent=x.message})}
+$('abs').textContent=T.abs;$('rel').textContent=T.rel;$('abs').onclick=()=>mode(false);$('rel').onclick=()=>mode(true);mode(relative)
+load();setInterval(load,5000)
+</script></body></html>

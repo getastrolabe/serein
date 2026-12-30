@@ -1,0 +1,6 @@
+// The icon and manifest of serein.exe, compiled by `make resources`. Wails
+// takes the window's icon under number 3.
+#include <windows.h>
+
+3 ICON "serein.ico"
+1 RT_MANIFEST "serein.manifest"
